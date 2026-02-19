@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>ASCENSÃO OS PRIME</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="crt"></div>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">ASCENSÃO OS PRIME</div>
+        <div class="brand-sub">RPG de Vida • v4</div>
+      </div>
+      <div class="hud">
+        <div class="huditem"><span class="k">NÍVEL</span><span id="hudLevel" class="v">1</span></div>
+        <div class="huditem"><span class="k">XP</span><span id="hudXP" class="v">0</span></div>
+        <div class="huditem"><span class="k">RANK</span><span id="hudRank" class="v">Recruta</span></div>
+        <div class="huditem"><span class="k">STREAK</span><span id="hudStreak" class="v">0</span></div>
+        <div class="huditem"><span class="k">INT</span><span id="hudIntegrity" class="v">100</span></div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section id="screenStart" class="screen">
+        <div class="panel big">
+          <div class="title">APERTE START</div>
+          <div class="muted">Missão do momento, dieta adaptativa, treino sem limite de carga, estudo e relatório.</div>
+          <button id="btnStart" class="btn primary">START</button>
+          <div class="hint">Dica: se estiver no GitHub Pages, caminhos relativos já estão OK.</div>
+        </div>
+      </section>
+
+      <section id="screenMain" class="screen hidden">
+        <div class="grid">
+          <div class="panel">
+            <div class="row space">
+              <div>
+                <div class="title">MISSÃO DO MOMENTO</div>
+                <div id="missionNow" class="muted">—</div>
+              </div>
+              <button id="btnExecuteNow" class="btn primary">EXECUTAR AGORA</button>
+            </div>
+            <div class="row space">
+              <div class="prog">
+                <div class="muted">Progresso do dia</div>
+                <div class="bar"><div id="dayBar" class="barfill"></div></div>
+                <div id="dayPct" class="small">0%</div>
+              </div>
+              <div class="prog">
+                <div class="muted">Campanha 90D</div>
+                <div class="bar"><div id="campBar" class="barfill"></div></div>
+                <div id="campDay" class="small">Dia 1/90</div>
+              </div>
+            </div>
+            <div class="row space">
+              <div class="pillars">
+                <div class="pill" id="p_proto">PROTO</div>
+                <div class="pill" id="p_diet">DIETA</div>
+                <div class="pill" id="p_train">TREINO</div>
+                <div class="pill" id="p_study">ESTUDO</div>
+                <div class="pill" id="p_bible">BÍBLIA</div>
+              </div>
+              <button id="btnReport" class="btn">RELATÓRIO</button>
+            </div>
+          </div>
+
+          <div class="panel nav">
+            <button class="tab active" data-tab="dash">HUD</button>
+            <button class="tab" data-tab="diet">Dieta</button>
+            <button class="tab" data-tab="train">Treino</button>
+            <button class="tab" data-tab="study">Estudo</button>
+            <button class="tab" data-tab="bible">Bíblia</button>
+            <button class="tab" data-tab="log">Peso</button>
+            <button class="tab" data-tab="config">Config</button>
+          </div>
+
+          <div class="panel content">
+            <div id="tab_dash" class="tabpane">
+              <div class="title">HUD</div>
+              <div class="muted">Ajuste o sistema em Config. O app adapta calorias por tendência de peso.</div>
+              <div class="row wrap">
+                <button class="btn" id="xpSmall">+25 XP (micro)</button>
+                <button class="btn" id="xpMed">+75 XP (bloco)</button>
+                <button class="btn danger" id="penalty">PENALIDADE (-10 INT)</button>
+              </div>
+              <div class="small">Esses botões são para teste. O XP real vem das ações nos módulos.</div>
+            </div>
+
+            <div id="tab_diet" class="tabpane hidden">
+              <div class="row space">
+                <div>
+                  <div class="title">DIETA</div>
+                  <div class="muted" id="dietMetaLine">—</div>
+                </div>
+                <div class="row">
+                  <button id="btnDietUndo" class="btn">DESFAZER</button>
+                  <button id="btnDietLock" class="btn">TRAVAR DIA</button>
+                </div>
+              </div>
+
+              <div class="row space">
+                <div class="prog">
+                  <div class="muted">Kcal</div>
+                  <div class="bar"><div id="kcalBar" class="barfill"></div></div>
+                  <div id="kcalLine" class="small">0 / 0</div>
+                </div>
+                <div class="prog">
+                  <div class="muted">P/C/G</div>
+                  <div class="bar"><div id="macroBar" class="barfill"></div></div>
+                  <div id="macroLine" class="small">0/0/0</div>
+                </div>
+              </div>
+
+              <div class="mealgrid" id="mealGrid"></div>
+              <div class="small muted">Escolha 1 opção por refeição. Ajuste porção no slider. As gramas são sugestões aproximadas.</div>
+            </div>
+
+            <div id="tab_train" class="tabpane hidden">
+              <div class="row space">
+                <div>
+                  <div class="title">TREINO</div>
+                  <div class="muted" id="trainModeLine">—</div>
+                </div>
+                <div class="row">
+                  <button id="btnTrainMin" class="btn">TREINO MÍNIMO (3 sets)</button>
+                  <button id="btnTrainDone" class="btn primary">CONCLUIR TREINO</button>
+                </div>
+              </div>
+
+              <div class="panel inner">
+                <div class="title small">Registro rápido de set</div>
+                <div class="row wrap">
+                  <select id="exerciseSelect"></select>
+                  <div class="row">
+                    <button class="btn" data-w="1">+1</button>
+                    <button class="btn" data-w="2.5">+2.5</button>
+                    <button class="btn" data-w="5">+5</button>
+                    <button class="btn" data-w="10">+10</button>
+                    <button class="btn" data-w="20">+20</button>
+                    <button class="btn" data-w="50">+50</button>
+                  </div>
+                  <input id="setWeight" inputmode="decimal" placeholder="kg (ex 200)" class="inp" />
+                  <input id="setReps" inputmode="numeric" placeholder="reps" class="inp" />
+                  <button id="btnAddSet" class="btn primary">ADICIONAR SET</button>
+                </div>
+                <div class="small muted">Sem limite de carga. Campo livre + botões rápidos.</div>
+              </div>
+
+              <div class="panel inner">
+                <div class="row space">
+                  <div class="title small">Histórico (hoje)</div>
+                  <button id="btnClearTodaySets" class="btn danger">LIMPAR HOJE</button>
+                </div>
+                <div id="todaySets" class="list"></div>
+              </div>
+
+              <div class="panel inner">
+                <div class="title small">Força relativa</div>
+                <div id="strengthRel" class="small">—</div>
+              </div>
+            </div>
+
+            <div id="tab_study" class="tabpane hidden">
+              <div class="row space">
+                <div>
+                  <div class="title">ESTUDO</div>
+                  <div class="muted">Timer 25/50/90. Abandonar dá penalidade leve.</div>
+                </div>
+                <div class="row">
+                  <select id="studySubject"></select>
+                  <button class="btn" data-t="25" id="t25">25</button>
+                  <button class="btn" data-t="50" id="t50">50</button>
+                  <button class="btn" data-t="90" id="t90">90</button>
+                </div>
+              </div>
+              <div class="timer">
+                <div id="timerRing" class="ring"><div id="timerFill" class="fill"></div></div>
+                <div>
+                  <div id="timerText" class="title">00:00</div>
+                  <div class="row wrap">
+                    <button id="btnTimerStart" class="btn primary">INICIAR</button>
+                    <button id="btnTimerStop" class="btn danger">ABANDONAR</button>
+                    <button id="btnTimerDone" class="btn">CONCLUIR</button>
+                  </div>
+                  <div class="small muted" id="studyTodayLine">Hoje: 0 min</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="tab_bible" class="tabpane hidden">
+              <div class="row space">
+                <div>
+                  <div class="title">BÍBLIA</div>
+                  <div class="muted" id="bibleLine">Plano diário automático.</div>
+                </div>
+                <div class="row">
+                  <button id="btnBibleDone" class="btn primary">MARCAR HOJE</button>
+                  <button id="btnBibleUndo" class="btn">DESFAZER</button>
+                </div>
+              </div>
+              <div class="panel inner">
+                <div class="title small">Progresso</div>
+                <div class="bar"><div id="bibleBar" class="barfill"></div></div>
+                <div id="biblePct" class="small">0%</div>
+              </div>
+            </div>
+
+            <div id="tab_log" class="tabpane hidden">
+              <div class="row space">
+                <div>
+                  <div class="title">PESO & CUTTING ADAPTATIVO</div>
+                  <div class="muted" id="cutLine">—</div>
+                </div>
+                <div class="row">
+                  <input id="weightInput" inputmode="decimal" placeholder="peso (kg)" class="inp"/>
+                  <button id="btnAddWeight" class="btn primary">REGISTRAR</button>
+                </div>
+              </div>
+              <div class="panel inner">
+                <div class="title small">Tendência</div>
+                <div id="trendLine" class="small">—</div>
+                <div class="small muted">O ajuste automático roda quando houver 7 dias de dados.</div>
+              </div>
+              <div class="panel inner">
+                <div class="row space">
+                  <div class="title small">Histórico</div>
+                  <button id="btnClearWeights" class="btn danger">LIMPAR</button>
+                </div>
+                <div id="weightList" class="list"></div>
+              </div>
+            </div>
+
+            <div id="tab_config" class="tabpane hidden">
+              <div class="row space">
+                <div>
+                  <div class="title">CONFIGURAÇÕES</div>
+                  <div class="muted">Tudo ajustável. Dieta se adapta com o tempo via peso.</div>
+                </div>
+                <div class="row">
+                  <button id="btnExport" class="btn">EXPORTAR</button>
+                  <button id="btnImport" class="btn">IMPORTAR</button>
+                  <button id="btnFactory" class="btn danger">RESET TOTAL</button>
+                </div>
+              </div>
+
+              <div class="cfggrid">
+                <div class="cfg">
+                  <div class="k">Peso inicial (kg)</div>
+                  <input id="cfgWeight" class="inp" inputmode="decimal">
+                </div>
+                <div class="cfg">
+                  <div class="k">Altura (cm)</div>
+                  <input id="cfgHeight" class="inp" inputmode="numeric">
+                </div>
+                <div class="cfg">
+                  <div class="k">BF estimado (%)</div>
+                  <input id="cfgBF" class="inp" inputmode="decimal">
+                </div>
+                <div class="cfg">
+                  <div class="k">Sexo</div>
+                  <select id="cfgSex" class="inp">
+                    <option value="M">Masculino</option>
+                    <option value="F">Feminino</option>
+                  </select>
+                </div>
+                <div class="cfg">
+                  <div class="k">Atividade (sem treino)</div>
+                  <select id="cfgAct" class="inp">
+                    <option value="1.3">Leve</option>
+                    <option value="1.45">Moderada</option>
+                    <option value="1.6">Alta</option>
+                  </select>
+                </div>
+                <div class="cfg">
+                  <div class="k">Estratégia de Cutting</div>
+                  <select id="cfgCut" class="inp">
+                    <option value="conservador">Conservador (10–15%)</option>
+                    <option value="moderado" selected>Moderado (15–20%)</option>
+                    <option value="agressivo">Agressivo (25–30%)</option>
+                  </select>
+                </div>
+                <div class="cfg">
+                  <div class="k">Meta kcal manual (opcional)</div>
+                  <input id="cfgKcalManual" class="inp" inputmode="numeric" placeholder="vazio = auto">
+                </div>
+                <div class="cfg">
+                  <div class="k">Modelo de Treino</div>
+                  <select id="cfgTrainPlan" class="inp">
+                    <option value="full3">Full Body 3x</option>
+                    <option value="ul4">Upper/Lower 4x</option>
+                    <option value="ppl6">PPL 5–6x</option>
+                    <option value="homefull3">Casa Full 3x</option>
+                    <option value="homeul4">Casa U/L 4x</option>
+                  </select>
+                </div>
+                <div class="cfg">
+                  <div class="k">Tema</div>
+                  <select id="cfgTheme" class="inp">
+                    <option value="atari" selected>Atari/CRT</option>
+                    <option value="clean">Clean gamer</option>
+                  </select>
+                </div>
+                <div class="cfg">
+                  <div class="k">Modo estrito</div>
+                  <select id="cfgStrict" class="inp">
+                    <option value="0" selected>Desligado</option>
+                    <option value="1">Ligado</option>
+                  </select>
+                </div>
+                <div class="cfg">
+                  <div class="k">Hora acordar</div>
+                  <input id="cfgWake" class="inp" inputmode="numeric" placeholder="04:40">
+                </div>
+                <div class="cfg">
+                  <div class="k">Hora dormir</div>
+                  <input id="cfgSleep" class="inp" inputmode="numeric" placeholder="22:30">
+                </div>
+              </div>
+
+              <div class="panel inner">
+                <div class="row space">
+                  <div class="title small">Música de fundo</div>
+                  <button id="btnMusicStop" class="btn">STOP</button>
+                </div>
+                <div class="row wrap">
+                  <input id="musicFile" type="file" accept="audio/*" class="inp">
+                  <button id="btnMusicLoad" class="btn primary">CARREGAR</button>
+                </div>
+                <div class="small muted">iOS exige interação do usuário para tocar. O arquivo fica salvo localmente (IndexedDB).</div>
+              </div>
+
+              <div class="panel inner">
+                <div class="title small">Regras de ajuste automático</div>
+                <div class="small muted">Se perda semanal &lt; 0,3% → -150 kcal. Se 0,3–1% → mantém. Se &gt;1% → +100 kcal. No agressivo, proteína aumenta automaticamente.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="modalReport" class="modal hidden">
+          <div class="modalbox">
+            <div class="row space">
+              <div class="title">RELATÓRIO</div>
+              <button id="btnCloseReport" class="btn">FECHAR</button>
+            </div>
+            <textarea id="reportText" class="ta" readonly></textarea>
+            <div class="row space">
+              <button id="btnCopyReport" class="btn primary">COPIAR</button>
+              <button id="btnDownloadReport" class="btn">BAIXAR TXT</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div id="statusLine" class="small">Pronto.</div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    }
+  </script>
+</body>
+</html>
